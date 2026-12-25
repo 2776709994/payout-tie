@@ -1,0 +1,10 @@
+Date,Type,Title,Info,Currency,Amount,Fees & Taxes,Net
+"December 2, 2026",Sale,Payment for Order #3102941,Order #3102941,USD,$68.00,--,$68.00
+"December 2, 2026",Fee,Transaction fee: Digital Kit,Order #3102941,USD,--,-$4.42,-$4.42
+"December 2, 2026",Fee,Processing fee: Order #3102941,Order #3102941,USD,--,-$2.29,-$2.29
+"December 4, 2026",Sale,Payment for Order #3103105,Order #3103105,USD,$42.50,--,$42.50
+"December 4, 2026",Fee,Listing fee: Planner Template,Listing #99881,USD,--,-$0.20,-$0.20
+"December 4, 2026",Fee,Processing fee: Order #3103105,Order #3103105,USD,--,-$1.53,-$1.53
+"December 8, 2026",Refund,Refund for Order #3103105,Order #3103105,USD,-$42.50,--,-$42.50
+"December 10, 2026",Marketing,Etsy Ads bill,December campaign,USD,--,-$9.50,-$9.50
+"December 14, 2026",Deposit,$50.06 sent to your bank account,Checking ****4421,USD,$50.06,--,$50.06

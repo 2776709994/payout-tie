@@ -1,0 +1,4 @@
+Date,Time,Time Zone,Gross Sales,Discounts,Service Charges,Net Sales,Tax,Tip,Partial Refunds,Total Collected,Source,Fees,Net Total,Transaction ID,Payment ID
+2026-12-06,10:15:22,America/New_York,$48.00,$0.00,$0.00,$48.00,$3.84,$5.00,$0.00,$56.84,Point of Sale,-$1.78,$55.06,SQ-T-501,SQ-P-501
+2026-12-07,13:44:05,America/New_York,$120.00,-$10.00,$0.00,$110.00,$8.80,$0.00,$0.00,$118.80,Online,-$3.75,$115.05,SQ-T-502,SQ-P-502
+2026-12-09,16:02:11,America/New_York,-$25.00,$0.00,$0.00,-$25.00,-$2.00,$0.00,$0.00,-$27.00,Point of Sale,$0.00,-$27.00,SQ-T-503,SQ-P-503

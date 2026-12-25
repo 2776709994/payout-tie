@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://2776709994.github.io/payout-tie/sitemap.xml

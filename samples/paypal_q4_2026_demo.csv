@@ -1,0 +1,7 @@
+Date,Time,TimeZone,Name,Type,Status,Currency,Gross,Fee,Net,From Email Address,To Email Address,Transaction ID,Reference Txn ID,Balance Impact
+12/01/2026,09:14:22,PST,Acme Design LLC,Express Checkout Payment,Completed,USD,240.00,-8.86,231.14,buyer@acme.invalid,store@example.invalid,PP-TX-1001,,Credit
+12/03/2026,14:32:10,PST,Studio North,Invoice Payment,Completed,USD,650.00,-23.18,626.82,ap@north.invalid,store@example.invalid,PP-TX-1002,,Credit
+12/05/2026,11:05:44,PST,Acme Design LLC,Payment Refund,Completed,USD,-50.00,0.00,-50.00,store@example.invalid,buyer@acme.invalid,PP-TX-1003,PP-TX-1001,Debit
+12/05/2026,11:05:44,PST,Acme Design LLC,Payment Refund,Completed,USD,-50.00,0.00,-50.00,store@example.invalid,buyer@acme.invalid,PP-TX-1003,PP-TX-1001,Debit
+12/09/2026,17:20:00,PST,Pending Buyer,Express Checkout Payment,Pending,USD,120.00,-4.68,115.32,hold@example.invalid,store@example.invalid,PP-TX-1004,,Memo
+12/15/2026,16:00:00,PST,Checking Account,General Withdrawal,Completed,USD,-807.96,0.00,-807.96,store@example.invalid,,PP-WD-20261215,,Debit
