@@ -1,0 +1,2598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PayoutTie — Stripe &amp; Shopify Payout Reconciler for QuickBooks &amp; Xero</title>
+  <meta name="description" content="Reconcile Stripe and Shopify Payments CSV exports to your bank deposits down to the exact cent. Export balanced QuickBooks Online and Xero journal entries. 100% local in your browser — zero uploads, zero API keys.">
+  <style>:root {
+  --bg: #f5f6f3;
+  --surface: #ffffff;
+  --surface-subtle: #eff1ed;
+  --border: #d9dfd6;
+  --border-strong: #bcc5b8;
+  --ink: #132118;
+  --ink-muted: #526158;
+  --accent: #0f5132;
+  --accent-hover: #0b3f26;
+  --accent-soft: #e6f2ec;
+  --warn: #9a4a06;
+  --warn-soft: #fef3e2;
+  --err: #991b1b;
+  --err-soft: #fdecec;
+  --info: #1e40af;
+  --info-soft: #eaf0fd;
+  --radius: 8px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 20px 56px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-sub {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.badge-free {
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+}
+
+.badge-pro {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.badge-ok {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.badge-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.badge-err {
+  background: var(--err-soft);
+  color: var(--err);
+}
+
+.badge-info {
+  background: var(--info-soft);
+  color: var(--info);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Buttons */
+.btn {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 13px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.btn:hover {
+  background: var(--surface-subtle);
+  border-color: var(--ink-muted);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn-sm {
+  font-size: 12px;
+  padding: 5px 10px;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Hero / Upload */
+.hero {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.hero h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.hero p {
+  margin: 0;
+  color: var(--ink-muted);
+  max-width: 68ch;
+}
+
+.privacy-pill {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 5px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.drop-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 12px;
+}
+
+.drop-zone {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 7px;
+  padding: 16px;
+  background: var(--bg);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.drop-zone:hover, .drop-zone.dragover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.drop-title {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.drop-meta {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.file-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.file-chip {
+  font-size: 12px;
+  font-family: var(--mono);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 3px 8px;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  max-width: 100%;
+  word-break: break-word;
+}
+
+.file-chip button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--ink-muted);
+  padding: 0 2px;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.unit-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.unit-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* KPI Grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+
+.kpi-label {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+.kpi-value {
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.kpi-sub {
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+
+.tab-btn {
+  appearance: none;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tab-btn:hover {
+  color: var(--ink);
+}
+
+.tab-btn.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* Panels & Tables */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.panel-head {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.panel-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.panel-body {
+  padding: 16px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th, td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+th {
+  background: var(--surface-subtle);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr.clickable {
+  cursor: pointer;
+}
+
+tbody tr.clickable:hover {
+  background: #f9faf8;
+}
+
+tbody tr.selected {
+  background: var(--accent-soft);
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.tfoot-row td {
+  background: var(--surface-subtle);
+  font-weight: 700;
+  border-top: 1px solid var(--border-strong);
+  border-bottom: none;
+}
+
+/* Split Layout for Payout Drilldown */
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* Forms */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.field input, .field select {
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.field input:focus, .field select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+/* Export Cards & Upgrade */
+.export-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.export-card {
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 14px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.export-card h4 {
+  margin: 0 0 3px;
+  font-size: 14px;
+}
+
+.export-card p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.upgrade-box {
+  background: linear-gradient(180deg, #eff6f2 0%, #ffffff 100%);
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.upgrade-box > div:first-child {
+  flex: 1 1 460px;
+  min-width: 240px;
+}
+
+.upgrade-box h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  color: var(--accent);
+}
+
+.upgrade-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.upgrade-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  min-width: 210px;
+}
+
+.price-tag {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.price-note {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.filter-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.empty-state {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+.toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  background: var(--ink);
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 50;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.currency-switcher {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.footer {
+  margin-top: 28px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--ink-muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.print-only {
+  display: none;
+}
+
+/* Responsive */
+@media (max-width: 860px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .detail-grid, .drop-grid, .form-grid, .export-grid {
+    grid-template-columns: 1fr;
+  }
+  .upgrade-cta {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-shell {
+    padding: 14px 12px 44px;
+  }
+  .kpi-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .kpi-value {
+    font-size: 18px;
+  }
+  .hero {
+    padding: 14px;
+  }
+}
+
+/* Print Audit Report */
+@media print {
+  body {
+    background: #fff;
+    font-size: 11px;
+  }
+  .topbar-actions, .hero, .tabs, .upgrade-box, .no-print, .toast, .footer a {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+    margin-bottom: 10px;
+    font-size: 11px;
+    color: #444;
+  }
+  .panel {
+    border: 1px solid #bbb;
+    break-inside: avoid;
+  }
+  #tab-payouts, #tab-exceptions {
+    display: block !important;
+  }
+  #tab-mapping, #tab-exports {
+    display: none !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h10M4 12h6M4 17h10"/>
+            <path d="M15 12l2.5 2.5L22 9"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">PayoutTie <span id="edition-badge" class="badge badge-free">Free Edition</span></h1>
+          <p class="brand-sub">Stripe &amp; Shopify payout reconciliation for QuickBooks Online &amp; Xero</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-sm" id="btn-load-demo">Load Q4 Demo</button>
+        <button type="button" class="btn btn-sm" id="btn-print-pdf">Print Audit PDF</button>
+        <button type="button" class="btn btn-sm" id="btn-clear-all">Clear</button>
+      </div>
+    </header>
+
+    <div class="print-only">
+      <strong>PayoutTie Reconciliation Audit Report</strong> · Generated locally on <span id="print-date"></span> · All calculations in exact integer cents.
+    </div>
+
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <h2>Tie every payout to the bank down to the exact cent.</h2>
+          <p>Drop your exported Stripe Balance/Itemized Payouts CSV or Shopify Payments transactions CSV. Catch missing deposits, delayed refunds, disputes, duplicate rows, and fee mismatches—then export balanced QuickBooks Online &amp; Xero journal entries.</p>
+        </div>
+        <div class="privacy-pill">100% local · Zero uploads · No API keys</div>
+      </div>
+
+      <div class="drop-grid">
+        <div class="drop-zone" id="processor-drop" role="button" tabindex="0" aria-label="Upload Stripe or Shopify CSV files">
+          <input type="file" id="processor-input" accept=".csv,text/csv" multiple class="hidden">
+          <div class="drop-title">1. Drop Stripe or Shopify CSV(s) here</div>
+          <div class="drop-meta">Supports Stripe Itemized Payouts, Stripe Balance History (cents or dollars), and Shopify Payments exports. Multi-file supported.</div>
+          <div class="file-list" id="processor-files"></div>
+        </div>
+
+        <div class="drop-zone" id="bank-drop" role="button" tabindex="0" aria-label="Upload optional bank statement CSV">
+          <input type="file" id="bank-input" accept=".csv,text/csv" class="hidden">
+          <div class="drop-title">2. Optional: Bank Statement CSV</div>
+          <div class="drop-meta">Columns: Date, Amount, Description (and optional Reference / Currency). Automatically flags missing deposits &amp; variances.</div>
+          <div class="file-list" id="bank-files"></div>
+        </div>
+      </div>
+
+      <div id="unit-bar" class="unit-bar hidden">
+        <span id="unit-hint"></span>
+        <div class="unit-controls">
+          <label for="unit-select">Stripe amount units:</label>
+          <select id="unit-select" style="border:1px solid var(--border-strong);border-radius:5px;padding:3px 7px;font-size:12px;">
+            <option value="auto">Auto-detect</option>
+            <option value="dollars">Dollars / major units (e.g. 19.99)</option>
+            <option value="cents">Integer cents (e.g. 1999)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <div id="empty-hero-hint" class="panel">
+      <div class="empty-state">
+        <p style="margin:0 0 10px;font-weight:600;color:var(--ink);">No files loaded yet — see a real Q4 reconciliation in one click.</p>
+        <p style="margin:0 0 14px;font-size:13px;">The built-in demo includes Stripe + Shopify payouts, a duplicate refund, a $15 dispute fee, a $1.00 arithmetic mismatch, cross-period timing, unsettled year-end charges, and a bank statement missing one deposit.</p>
+        <button type="button" class="btn btn-primary" id="btn-hero-demo">Try 2026 Q4 Demo Dataset</button>
+      </div>
+    </div>
+
+    <div id="results-section" class="hidden">
+      <div id="currency-switcher" class="currency-switcher hidden"></div>
+
+      <section class="kpi-grid" aria-label="Reconciliation summary">
+        <div class="kpi-card">
+          <div class="kpi-label">Settled Net Payouts</div>
+          <div class="kpi-value" id="kpi-net">$0.00</div>
+          <div class="kpi-sub" id="kpi-net-sub"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Processing &amp; Dispute Fees</div>
+          <div class="kpi-value" id="kpi-fees">$0.00</div>
+          <div class="kpi-sub" id="kpi-fees-sub"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Held in Clearing (Unsettled)</div>
+          <div class="kpi-value" id="kpi-clearing">$0.00</div>
+          <div class="kpi-sub" id="kpi-clearing-sub"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Double-Entry Integrity</div>
+          <div class="kpi-value" id="kpi-status">Balanced</div>
+          <div class="kpi-sub" id="kpi-status-sub"></div>
+        </div>
+      </section>
+
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="payouts">Payouts &amp; Tie-Out</button>
+        <button type="button" class="tab-btn" data-tab="exceptions" id="tab-exc-count">Exceptions (0)</button>
+        <button type="button" class="tab-btn" data-tab="mapping">Account Mapping</button>
+        <button type="button" class="tab-btn" data-tab="exports">Exports &amp; Pro</button>
+      </nav>
+
+      <!-- Tab: Payouts -->
+      <section id="tab-payouts">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Payout Batches (click a row to inspect journal &amp; transactions)</h3>
+            <span style="font-size:12px;color:var(--ink-muted)">Currencies are never mixed in totals or journals.</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Journal</th>
+                  <th>Payout ID</th>
+                  <th>Date</th>
+                  <th class="num">Gross Sales</th>
+                  <th class="num">Refunds/Disputes</th>
+                  <th class="num">Fees</th>
+                  <th class="num">Net Payout</th>
+                  <th>Bank Match</th>
+                  <th>Check</th>
+                </tr>
+              </thead>
+              <tbody id="payouts-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="detail-panel" class="detail-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h3 id="detail-title">Journal Entry Preview</h3>
+              <div id="detail-balance-badge"></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Account</th>
+                    <th>Description</th>
+                    <th class="num">Debit</th>
+                    <th class="num">Credit</th>
+                  </tr>
+                </thead>
+                <tbody id="journal-tbody"></tbody>
+              </table>
+            </div>
+            <div class="panel-body no-print" style="display:flex;gap:8px;flex-wrap:wrap;padding-top:12px;">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-quick-qbo">Export QBO CSV</button>
+              <button type="button" class="btn btn-sm" id="btn-quick-xero">Export Xero CSV</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Underlying Transactions</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Transaction</th>
+                    <th class="num">Gross</th>
+                    <th class="num">Fee</th>
+                    <th class="num">Net</th>
+                  </tr>
+                </thead>
+                <tbody id="tx-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Exceptions -->
+      <section id="tab-exceptions" class="hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Audit Exceptions &amp; Timing Notes</h3>
+            <div class="filter-pills no-print">
+              <button type="button" class="btn btn-sm btn-primary" data-exc-filter="all">All</button>
+              <button type="button" class="btn btn-sm" data-exc-filter="error">Errors</button>
+              <button type="button" class="btn btn-sm" data-exc-filter="warning">Warnings</button>
+              <button type="button" class="btn btn-sm" data-exc-filter="info">Info</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Level</th>
+                  <th>Code</th>
+                  <th>Payout</th>
+                  <th>Location</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="exc-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Account Mapping -->
+      <section id="tab-mapping" class="hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Chart of Accounts Mapping (QBO Names &amp; Xero Codes)</h3>
+            <div id="pro-preset-actions" class="hidden" style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-sm" id="btn-save-preset">Save Preset JSON</button>
+              <button type="button" class="btn btn-sm" id="btn-load-preset">Load Preset JSON</button>
+              <input type="file" id="preset-file-input" accept=".json,application/json" class="hidden">
+            </div>
+          </div>
+          <div class="panel-body">
+            <p style="margin:0 0 14px;color:var(--ink-muted);font-size:12.5px;">For QuickBooks sub-accounts, use the exact colon format <span class="mono">Parent Account:Sub Account</span>. Changes immediately re-balance every journal preview and CSV export.</p>
+            <div class="form-grid">
+              <div class="field"><label for="acc-bankAccount">Bank Account (QBO)</label><input id="acc-bankAccount" type="text"></div>
+              <div class="field"><label for="acc-bankCode">Bank Account Code (Xero)</label><input id="acc-bankCode" type="text"></div>
+              <div class="field"><label for="acc-clearingAccount">Clearing Account (QBO)</label><input id="acc-clearingAccount" type="text"></div>
+              <div class="field"><label for="acc-clearingCode">Clearing Account Code (Xero)</label><input id="acc-clearingCode" type="text"></div>
+              <div class="field"><label for="acc-salesAccount">Sales Revenue (QBO)</label><input id="acc-salesAccount" type="text"></div>
+              <div class="field"><label for="acc-salesCode">Sales Code (Xero)</label><input id="acc-salesCode" type="text"></div>
+              <div class="field"><label for="acc-refundsAccount">Sales Refunds (QBO)</label><input id="acc-refundsAccount" type="text"></div>
+              <div class="field"><label for="acc-refundsCode">Refunds Code (Xero)</label><input id="acc-refundsCode" type="text"></div>
+              <div class="field"><label for="acc-disputesAccount">Chargebacks / Disputes (QBO)</label><input id="acc-disputesAccount" type="text"></div>
+              <div class="field"><label for="acc-disputesCode">Disputes Code (Xero)</label><input id="acc-disputesCode" type="text"></div>
+              <div class="field"><label for="acc-feesAccount">Processing Fees (QBO)</label><input id="acc-feesAccount" type="text"></div>
+              <div class="field"><label for="acc-feesCode">Fees Code (Xero)</label><input id="acc-feesCode" type="text"></div>
+              <div class="field"><label for="acc-adjustmentsAccount">Adjustments / Variance (QBO)</label><input id="acc-adjustmentsAccount" type="text"></div>
+              <div class="field"><label for="acc-adjustmentsCode">Adjustments Code (Xero)</label><input id="acc-adjustmentsCode" type="text"></div>
+              <div class="field"><label for="acc-taxRate">Xero Tax Rate</label><input id="acc-taxRate" type="text"></div>
+              <div class="field"><label for="acc-defaultCurrency">Fallback Currency</label><input id="acc-defaultCurrency" type="text" maxlength="3"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Exports & Pro -->
+      <section id="tab-exports" class="hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Accounting Exports</h3>
+          </div>
+          <div class="panel-body">
+            <div class="export-grid">
+              <div class="export-card">
+                <div>
+                  <h4>QuickBooks Online Journal Entry CSV</h4>
+                  <p>Headers match QBO import mapping (<span class="mono">Journal No., Journal Date, Account Name, Debits, Credits</span>). Free edition exports 1 payout to test import cleanly.</p>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-free-qbo">Download 1 payout</button>
+              </div>
+              <div class="export-card">
+                <div>
+                  <h4>Xero Manual Journals CSV</h4>
+                  <p>Matches Xero's official template (<span class="mono">*Narration, *Date, *Description, *AccountCode, *TaxRate, *Amount</span>) with multi-line grouping and zero-sum balance.</p>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-free-xero">Download 1 payout</button>
+              </div>
+              <div class="export-card">
+                <div>
+                  <h4>Xero Bank Statement (Clearing) CSV</h4>
+                  <p>Line-item activity formatted for direct upload into a Xero Stripe/Shopify clearing bank feed (<span class="mono">Date, Amount, Payee, Description, Reference</span>).</p>
+                </div>
+                <button type="button" class="btn btn-sm" data-pro-only="true" id="btn-pro-xero-bank">Download Xero Bank CSV</button>
+              </div>
+              <div class="export-card">
+                <div>
+                  <h4>Payout Tie-Out Summary CSV</h4>
+                  <p>One row per payout batch with sales, refunds, disputes, fees, declared payout variance, bank match status, and balance flag.</p>
+                </div>
+                <button type="button" class="btn btn-sm" data-pro-only="true" id="btn-pro-summary">Download Summary CSV</button>
+              </div>
+              <div class="export-card">
+                <div>
+                  <h4>Exceptions &amp; Audit Log CSV</h4>
+                  <p>Complete issue list: duplicate rows, <span class="mono">gross - fee ≠ net</span> mismatches, missing bank deposits, and cross-period timing notes.</p>
+                </div>
+                <button type="button" class="btn btn-sm" data-pro-only="true" id="btn-pro-exceptions">Download Exceptions CSV</button>
+              </div>
+              <div class="export-card">
+                <div>
+                  <h4>Printable Accountant Audit PDF</h4>
+                  <p>Clean print-optimized summary report covering payout tie-out table and exception audit log via browser Save as PDF.</p>
+                </div>
+                <button type="button" class="btn btn-sm" id="btn-pro-print">Print Audit Report</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="upgrade-box" class="upgrade-box">
+          <div>
+            <h3>Stop paying $39/mo just to close your 2026 books</h3>
+            <p style="margin:0;font-size:13px;color:var(--ink-muted);">One-time download. Zero subscription. Zero API tokens. Air-gapped offline safe for bookkeepers and founders.</p>
+            <ul class="upgrade-list">
+              <li><strong>PayoutTie-Pro.html</strong> — unlimited full-year batch QBO, Xero, Bank Statement, Tie-Out &amp; Exception exports + saved Chart of Accounts presets</li>
+              <li><strong>payout_tie.py CLI</strong> — zero-dependency Python 3 batch processor for monthly export folders &amp; automated JSON audit reports</li>
+              <li><strong>QBO &amp; Xero Import Playbook</strong> + sample anonymized Stripe, Shopify &amp; Bank CSV templates</li>
+            </ul>
+          </div>
+          <div class="upgrade-cta">
+            <div class="price-tag">$29</div>
+            <div class="price-note">One-time license · Year-End 2026 Pack</div>
+            <a id="checkout-btn" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer">Get Pro Offline Bundle</a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <span>PayoutTie runs 100% client-side with integer-cent math. No transaction data leaves your computer.</span>
+      <span>Informational bookkeeping helper — review mapped accounts &amp; tax rates before posting.</span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    window.PAYOUTTIE_EDITION = "free";
+    window.PAYOUTTIE_CONFIG = {"productName": "PayoutTie", "priceLabel": "$29 one-time", "accountantPackLabel": "$49 multi-client pack", "checkoutUrl": "", "supportEmail": "", "repoUrl": "https://github.com/2776709994/payout-tie", "liveUrl": "https://2776709994.github.io/payout-tie/"};
+    window.PAYOUTTIE_DEMO = {"stripeCSV": "balance_transaction_id,created_utc,available_on_utc,currency,gross,fee,net,reporting_category,description,automatic_payout_id,automatic_payout_effective_at_utc,source_id\ntxn_3Q1001,2026-11-28 14:22:10,2026-12-01 00:00:00,usd,499.00,14.77,484.23,charge,Annual Pro Plan - Acme Ops,po_20261202_A,2026-12-02 09:00:00,ch_3Q1001\ntxn_3Q1002,2026-11-29 09:10:04,2026-12-01 00:00:00,usd,199.00,6.07,192.93,charge,Monthly Seat Pack - Northwind,po_20261202_A,2026-12-02 09:00:00,ch_3Q1002\ntxn_3Q1003,2026-11-30 22:15:40,2026-12-02 00:00:00,usd,850.00,24.95,825.05,charge,Q4 Implementation Audit - Beta Co,po_20261202_A,2026-12-02 09:00:00,ch_3Q1003\ntxn_3Q1004,2026-12-01 08:04:19,2026-12-02 00:00:00,usd,-199.00,0.00,-199.00,refund,Full refund - duplicate seat order,po_20261202_A,2026-12-02 09:00:00,re_3Q1004\ntxn_3Q1004,2026-12-01 08:04:19,2026-12-02 00:00:00,usd,-199.00,0.00,-199.00,refund,Full refund - duplicate seat order,po_20261202_A,2026-12-02 09:00:00,re_3Q1004\ntxn_3Q1005,2026-12-05 16:40:00,2026-12-09 00:00:00,usd,1200.00,35.10,1164.90,charge,Agency Pack - Harbor Studio,po_20261209_B,2026-12-09 09:00:00,ch_3Q1005\ntxn_3Q1006,2026-12-06 11:12:00,2026-12-09 00:00:00,usd,349.00,10.42,338.58,charge,Year-End Export Bundle,po_20261209_B,2026-12-09 09:00:00,ch_3Q1006\ntxn_3Q1007,2026-12-07 15:01:22,2026-12-09 00:00:00,usd,-120.00,15.00,-135.00,dispute,Dispute fee + holdback ch_old_88,po_20261209_B,2026-12-09 09:00:00,dp_3Q1007\ntxn_3Q1008,2026-12-08 06:30:00,2026-12-09 00:00:00,usd,-18.50,0.00,-18.50,stripe_fee,Stripe Radar & Tax usage fee,po_20261209_B,2026-12-09 09:00:00,txn_fee_08\ntxn_3Q1009,2026-12-14 10:20:00,2026-12-16 00:00:00,usd,640.00,18.86,621.14,charge,Quarterly Team Plan - Cobalt,po_20261216_C,2026-12-16 09:00:00,ch_3Q1009\ntxn_3Q1010,2026-12-14 18:05:11,2026-12-16 00:00:00,usd,275.00,8.28,265.72,charge,Starter License (manual fee check),po_20261216_C,2026-12-16 09:00:00,ch_3Q1010\ntxn_3Q1011,2026-12-15 12:15:00,2026-12-16 00:00:00,usd,42.00,0.00,42.00,adjustment,FX rounding / promotional credit,po_20261216_C,2026-12-16 09:00:00,adj_3Q1011\ntxn_3Q1012,2026-12-23 19:45:00,2026-12-27 00:00:00,usd,399.00,11.87,387.13,charge,Holiday Order - Pending Payout,,2026-12-27 09:00:00,ch_3Q1012\ntxn_3Q1013,2026-12-24 08:11:30,2026-12-28 00:00:00,usd,149.00,4.62,144.38,charge,Holiday Order - Pending Payout,,2026-12-28 09:00:00,ch_3Q1013\n", "shopifyCSV": "Transaction Date,Type,Order,Card Brand,Card Source,Payout Status,Payout Date,Available On,Amount,Fee,Net,Currency,Payout ID\n2026-12-03,charge,#SH-4012,Visa,Online,paid,2026-12-08,2026-12-08,180.00,5.52,174.48,USD,sp_20261208_01\n2026-12-04,charge,#SH-4013,Mastercard,Online,paid,2026-12-08,2026-12-08,95.50,3.07,92.43,USD,sp_20261208_01\n2026-12-05,refund,#SH-4012,Visa,Online,paid,2026-12-08,2026-12-08,-45.00,0.00,-45.00,USD,sp_20261208_01\n2026-12-10,charge,#SH-4019,Amex,Online,paid,2026-12-15,2026-12-15,320.00,9.58,310.42,USD,sp_20261215_02\n2026-12-11,charge,#SH-4020,Visa,POS,paid,2026-12-15,2026-12-15,129.00,3.78,125.22,USD,sp_20261215_02\n2026-12-23,charge,#SH-4033,Visa,Online,pending,,2026-12-28,210.00,6.39,203.61,USD,\n", "bankCSV": "Date,Description,Amount,Reference,Currency\n2026-12-02,STRIPE TRANSFER po_20261202_A,1303.21,ACH-99102,USD\n2026-12-10,STRIPE PAYOUT DEPOSIT,1349.98,ACH-99315,USD\n2026-12-09,SHOPIFY PAYMENTS sp_20261208_01,221.91,ACH-99280,USD\n2026-12-16,SHOPIFY PAYMENTS DEPOSIT,435.64,ACH-99502,USD\n2026-12-18,STRIPE TRANSFER po_missing_nov,410.00,ACH-99550,USD\n2026-12-11,AWS CLOUD BILLING,-42.19,DBT-1044,USD\n"};
+  </script>
+  <script>(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.PayoutTieEngine = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const DEFAULT_ACCOUNTS = {
+    bankAccount: 'Business Checking',
+    bankCode: '1010',
+    clearingAccount: 'Stripe Clearing',
+    clearingCode: '1050',
+    salesAccount: 'Sales Revenue',
+    salesCode: '4000',
+    refundsAccount: 'Sales Refunds & Returns',
+    refundsCode: '4050',
+    disputesAccount: 'Chargebacks & Disputes',
+    disputesCode: '4090',
+    feesAccount: 'Merchant Processing Fees',
+    feesCode: '6150',
+    adjustmentsAccount: 'Payout Adjustments',
+    adjustmentsCode: '6190',
+    taxRate: 'Tax Exempt',
+    defaultCurrency: 'USD',
+  };
+
+  function parseCSV(text) {
+    const clean = String(text || '').replace(/^\uFEFF/, '');
+    const rows = [];
+    let row = [];
+    let field = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (clean[i + 1] === '"') {
+            field += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          field += ch;
+        }
+      } else {
+        if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ',') {
+          row.push(field);
+          field = '';
+        } else if (ch === '\r') {
+          if (clean[i + 1] === '\n') i++;
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = '';
+        } else if (ch === '\n') {
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = '';
+        } else {
+          field += ch;
+        }
+      }
+    }
+    if (field.length > 0 || row.length > 0) {
+      row.push(field);
+      rows.push(row);
+    }
+
+    const nonEmpty = rows.filter((r) => r.some((cell) => String(cell).trim() !== ''));
+    if (nonEmpty.length === 0) return { headers: [], records: [] };
+    const headers = nonEmpty[0].map((h) => String(h).trim());
+    const records = nonEmpty.slice(1).map((r, idx) => {
+      const obj = { __rowNumber: idx + 2 };
+      headers.forEach((h, colIdx) => {
+        obj[h] = r[colIdx] !== undefined ? String(r[colIdx]).trim() : '';
+      });
+      return obj;
+    });
+    return { headers, records };
+  }
+
+  function normKey(h) {
+    return String(h || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '');
+  }
+
+  function buildHeaderMap(headers) {
+    const map = {};
+    headers.forEach((h) => {
+      map[normKey(h)] = h;
+    });
+    return map;
+  }
+
+  function pick(row, hmap, candidates) {
+    for (const c of candidates) {
+      const orig = hmap[c];
+      if (orig !== undefined && row[orig] !== undefined && row[orig] !== '') {
+        return row[orig];
+      }
+    }
+    return '';
+  }
+
+  /**
+   * Parses decimal or accounting-formatted monetary string to integer minor units (cents).
+   * Returns null if unparseable or more than 2 fractional digits when decimals are used.
+   * Never uses floating-point arithmetic.
+   */
+  function parseMoneyToCents(raw, isIntegerCents) {
+    if (raw === null || raw === undefined) return null;
+    let s = String(raw).trim();
+    if (!s) return null;
+
+    let negative = false;
+    if (s.startsWith('(') && s.endsWith(')')) {
+      negative = true;
+      s = s.slice(1, -1).trim();
+    }
+    // Strip currency symbols, spaces, and thousands commas
+    s = s.replace(/[$\u20AC\u00A3\u00A5\s,]/g, '');
+    if (s.startsWith('+')) {
+      s = s.slice(1);
+    } else if (s.startsWith('-')) {
+      negative = !negative;
+      s = s.slice(1);
+    }
+    if (!/^\d+(\.\d+)?$/.test(s)) return null;
+
+    if (isIntegerCents && !s.includes('.')) {
+      const val = parseInt(s, 10);
+      if (!Number.isSafeInteger(val)) return null;
+      return negative ? -val : val;
+    }
+
+    const parts = s.split('.');
+    const whole = parseInt(parts[0], 10);
+    const fracStr = (parts[1] || '').padEnd(2, '0');
+    if (fracStr.length > 2) {
+      // Check if trailing digits are all zeros
+      const extra = fracStr.slice(2);
+      if (!/^0+$/.test(extra)) return null;
+    }
+    const frac = parseInt(fracStr.slice(0, 2), 10);
+    const total = whole * 100 + frac;
+    if (!Number.isSafeInteger(total)) return null;
+    return negative ? -total : total;
+  }
+
+  function formatCents(cents, showPlus) {
+    if (cents === null || cents === undefined || Number.isNaN(cents)) return '0.00';
+    const neg = cents < 0;
+    const abs = Math.abs(Math.trunc(cents));
+    const whole = Math.floor(abs / 100);
+    const frac = String(abs % 100).padStart(2, '0');
+    const sign = neg ? '-' : showPlus && cents > 0 ? '+' : '';
+    return `${sign}${whole}.${frac}`;
+  }
+
+  function formatCurrency(cents, currency) {
+    const code = (currency || 'USD').toUpperCase();
+    const neg = cents < 0;
+    const abs = Math.abs(Math.trunc(cents));
+    const whole = Math.floor(abs / 100).toLocaleString('en-US');
+    const frac = String(abs % 100).padStart(2, '0');
+    const sym = code === 'USD' ? '$' : code === 'EUR' ? '€' : code === 'GBP' ? '£' : code === 'CAD' ? 'CA$' : code === 'AUD' ? 'A$' : `${code} `;
+    return `${neg ? '-' : ''}${sym}${whole}.${frac}`;
+  }
+
+  function normalizeDateISO(raw) {
+    if (!raw) return '';
+    const s = String(raw).trim();
+    // Already YYYY-MM-DD or ISO timestamp
+    let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) {
+      return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+    }
+    // MM/DD/YYYY
+    m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (m) {
+      return `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+    }
+    // Unix timestamp in seconds
+    if (/^\d{10}$/.test(s)) {
+      const d = new Date(parseInt(s, 10) * 1000);
+      if (!Number.isNaN(d.getTime())) {
+        return d.toISOString().slice(0, 10);
+      }
+    }
+    // Fallback parse
+    const parsed = new Date(s);
+    if (!Number.isNaN(parsed.getTime())) {
+      return parsed.toISOString().slice(0, 10);
+    }
+    return '';
+  }
+
+  function toUSDate(iso) {
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return iso || '';
+    return `${m[2]}/${m[3]}/${m[1]}`;
+  }
+
+  function detectFormat(headers) {
+    const keys = new Set(headers.map(normKey));
+    if (keys.has('balance_transaction_id') || keys.has('automatic_payout_id') || keys.has('reporting_category')) {
+      return 'stripe_itemized';
+    }
+    if ((keys.has('transaction_date') || keys.has('payout_date')) && keys.has('order') && keys.has('net')) {
+      return 'shopify_payments';
+    }
+    if (keys.has('id') && (keys.has('amount') || keys.has('gross')) && keys.has('fee') && keys.has('net')) {
+      return 'stripe_balance_history';
+    }
+    if (keys.has('date') && keys.has('amount')) {
+      return 'bank_statement';
+    }
+    return 'unknown';
+  }
+
+  function detectCentsMode(records, hmap, amountCandidates) {
+    let seenNumeric = 0;
+    let seenDecimal = 0;
+    for (const r of records) {
+      const raw = pick(r, hmap, amountCandidates);
+      if (!raw) continue;
+      const cleaned = raw.replace(/[$\u20AC\u00A3\u00A5\s,()+ -]/g, '');
+      if (!/^\d+(\.\d+)?$/.test(cleaned)) continue;
+      seenNumeric++;
+      if (cleaned.includes('.')) seenDecimal++;
+    }
+    return seenNumeric > 0 && seenDecimal === 0;
+  }
+
+  function classifyCategory(rawType, description, grossCents) {
+    const t = String(rawType || '').toLowerCase();
+    const d = String(description || '').toLowerCase();
+    if (t === 'payout' || t === 'payout_failure' || t === 'payout_cancel') {
+      return 'payout';
+    }
+    if (t === 'charge' || t === 'payment' || t === 'invoice_payment') {
+      return 'sale';
+    }
+    if (t === 'refund' || t === 'payment_refund' || t === 'refund_failure') {
+      return 'refund';
+    }
+    if (t === 'dispute' || t === 'dispute_reversal' || t === 'chargeback') {
+      return 'dispute';
+    }
+    if (t === 'stripe_fee' || t === 'fee' || t === 'application_fee' || t === 'connect_collection_transfer' && d.includes('fee')) {
+      return 'processor_fee';
+    }
+    if (t.includes('refund')) return 'refund';
+    if (t.includes('dispute') || t.includes('chargeback')) return 'dispute';
+    if (t.includes('fee')) return 'processor_fee';
+    if (t.includes('payout')) return 'payout';
+    if (t.includes('adjust') || t.includes('credit') || t.includes('reserve') || t.includes('tax') || t.includes('transfer')) {
+      return 'adjustment';
+    }
+    if (grossCents > 0 && (d.includes('charge') || d.includes('order') || d.includes('payment'))) return 'sale';
+    return 'adjustment';
+  }
+
+  function normalizeProcessorCSV(text, options) {
+    const opts = options || {};
+    const parsed = parseCSV(text);
+    const format = opts.format && opts.format !== 'auto' ? opts.format : detectFormat(parsed.headers);
+    const hmap = buildHeaderMap(parsed.headers);
+
+    if (format === 'unknown' || parsed.records.length === 0) {
+      return {
+        format,
+        integerCentsDetected: false,
+        integerCentsUsed: false,
+        transactions: [],
+        declaredPayouts: [],
+        parseExceptions: parsed.records.length === 0
+          ? [{ severity: 'error', code: 'EMPTY_FILE', row: 0, payoutId: '', txId: '', message: 'No data rows found in CSV.' }]
+          : [{ severity: 'error', code: 'UNKNOWN_FORMAT', row: 1, payoutId: '', txId: '', message: 'Unrecognized CSV headers. Expected Stripe Balance/Itemized Payouts or Shopify Payments transactions CSV.' }],
+      };
+    }
+
+    const amountCols = format === 'shopify_payments'
+      ? ['amount', 'gross']
+      : ['gross', 'amount'];
+    const integerCentsDetected = (format === 'stripe_balance_history' || format === 'stripe_itemized')
+      ? detectCentsMode(parsed.records, hmap, amountCols)
+      : false;
+    const integerCentsUsed = typeof opts.integerCents === 'boolean' ? opts.integerCents : integerCentsDetected;
+    const fallbackCurrency = (opts.defaultCurrency || DEFAULT_ACCOUNTS.defaultCurrency).toUpperCase();
+
+    const transactions = [];
+    const declaredPayouts = [];
+    const parseExceptions = [];
+    const seenIds = new Set();
+
+    for (const row of parsed.records) {
+      const rowNum = row.__rowNumber;
+      const sourcePlatform = format === 'shopify_payments' ? 'shopify' : 'stripe';
+      const txId = pick(row, hmap, [
+        'balance_transaction_id', 'id', 'transaction_id', 'source_id', 'source',
+      ]);
+      const orderRef = pick(row, hmap, ['order', 'source_id', 'source', 'payment_intent_id', 'charge_id', 'reference']);
+      const rawType = pick(row, hmap, ['reporting_category', 'type', 'transaction_type']);
+      const desc = pick(row, hmap, ['description', 'order', 'payment_method_name', 'customer_email']) || rawType || sourcePlatform;
+      const currency = (pick(row, hmap, ['currency', 'presentment_currency']) || fallbackCurrency).toUpperCase();
+      const createdISO = normalizeDateISO(pick(row, hmap, ['created_utc', 'created', 'transaction_date', 'created_date_utc', 'date']));
+      const payoutDateISO = normalizeDateISO(pick(row, hmap, ['automatic_payout_effective_at_utc', 'automatic_payout_effective_at', 'payout_date', 'available_on_utc', 'available_on', 'effective_at']));
+      let payoutId = pick(row, hmap, ['automatic_payout_id', 'payout_id', 'payout']);
+      const payoutStatus = pick(row, hmap, ['payout_status', 'status']).toLowerCase();
+
+      const grossRaw = pick(row, hmap, ['gross', 'amount']);
+      const feeRaw = pick(row, hmap, ['fee', 'fees']) || '0';
+      const netRaw = pick(row, hmap, ['net']);
+
+      const grossCents = parseMoneyToCents(grossRaw, integerCentsUsed);
+      const feeCents = parseMoneyToCents(feeRaw, integerCentsUsed);
+      const netCents = netRaw !== '' ? parseMoneyToCents(netRaw, integerCentsUsed) : (grossCents !== null && feeCents !== null ? grossCents - feeCents : null);
+
+      if (grossCents === null || feeCents === null || netCents === null) {
+        parseExceptions.push({
+          severity: 'error',
+          code: 'INVALID_AMOUNT',
+          row: rowNum,
+          payoutId: payoutId || 'UNASSIGNED',
+          txId: txId || `ROW-${rowNum}`,
+          message: `Unparseable amount on row ${rowNum} (gross="${grossRaw}", fee="${feeRaw}", net="${netRaw}"). Row excluded from totals.`,
+        });
+        continue;
+      }
+
+      const category = classifyCategory(rawType, desc, grossCents);
+
+      // Deduplicate key: explicit txId if present, else deterministic composite for Shopify
+      const dedupeKey = txId
+        ? `${sourcePlatform}:${txId}`
+        : `${sourcePlatform}:syn:${createdISO}|${category}|${orderRef}|${grossCents}|${feeCents}|${netCents}|${payoutId}`;
+
+      if (seenIds.has(dedupeKey)) {
+        parseExceptions.push({
+          severity: 'warning',
+          code: 'DUPLICATE_ROW',
+          row: rowNum,
+          payoutId: payoutId || 'UNASSIGNED',
+          txId: txId || `ROW-${rowNum}`,
+          message: `Duplicate transaction "${txId || orderRef || dedupeKey}" on row ${rowNum} ignored (prevented double-counting).`,
+        });
+        continue;
+      }
+      seenIds.add(dedupeKey);
+
+      if (category === 'payout') {
+        const declaredId = payoutId || pick(row, hmap, ['source', 'source_id', 'id']) || `PAYOUT-${payoutDateISO || createdISO || rowNum}`;
+        // Payout balance_transaction rows are negative outflows from Stripe balance (e.g. -1940.00).
+        // Deposit hitting bank is Math.abs(netCents) when negative, or netCents if payout_failure/cancel reversal.
+        const depositCents = Math.abs(netCents);
+        declaredPayouts.push({
+          sourcePlatform,
+          payoutId: declaredId,
+          dateISO: payoutDateISO || createdISO,
+          currency,
+          declaredNetCents: depositCents,
+          rawNetCents: netCents,
+          feeCents,
+          rawType,
+          rowNum,
+        });
+        continue;
+      }
+
+      // Check gross - fee === net invariant
+      if (grossCents - feeCents !== netCents) {
+        parseExceptions.push({
+          severity: 'error',
+          code: 'FEE_NET_MISMATCH',
+          row: rowNum,
+          payoutId: payoutId || 'UNASSIGNED',
+          txId: txId || `ROW-${rowNum}`,
+          message: `Arithmetic mismatch on ${txId || `row ${rowNum}`}: gross (${formatCents(grossCents)}) - fee (${formatCents(feeCents)}) = ${formatCents(grossCents - feeCents)}, but net = ${formatCents(netCents)} (diff ${formatCents(netCents - (grossCents - feeCents))}).`,
+        });
+      }
+
+      // Group Shopify rows without payout_id by payout_date if present
+      if (!payoutId && payoutStatus === 'paid' && payoutDateISO) {
+        payoutId = `${sourcePlatform.toUpperCase()}-${payoutDateISO}`;
+      }
+      const isSettled = Boolean(payoutId);
+      if (!isSettled) {
+        payoutId = 'UNASSIGNED';
+        parseExceptions.push({
+          severity: 'info',
+          code: 'UNSETTLED_ROW',
+          row: rowNum,
+          payoutId,
+          txId: txId || `ROW-${rowNum}`,
+          message: `Transaction "${txId || orderRef || `row ${rowNum}`}" has no payout ID yet (held in Clearing Account).`,
+        });
+      } else if (createdISO && payoutDateISO && createdISO.slice(0, 7) !== payoutDateISO.slice(0, 7)) {
+        parseExceptions.push({
+          severity: 'info',
+          code: 'CROSS_PERIOD_TIMING',
+          row: rowNum,
+          payoutId,
+          txId: txId || `ROW-${rowNum}`,
+          message: `Timing shift: created ${createdISO} but paid out ${payoutDateISO} in ${payoutId}.`,
+        });
+      }
+
+      transactions.push({
+        sourcePlatform,
+        rowNum,
+        txId: txId || `ROW-${rowNum}`,
+        orderRef,
+        rawType,
+        category,
+        description: desc,
+        currency,
+        createdISO,
+        payoutDateISO: payoutDateISO || createdISO,
+        payoutId,
+        isSettled,
+        grossCents,
+        feeCents,
+        netCents,
+      });
+    }
+
+    return {
+      format,
+      integerCentsDetected,
+      integerCentsUsed,
+      transactions,
+      declaredPayouts,
+      parseExceptions,
+    };
+  }
+
+  function normalizeBankCSV(text, defaultCurrency) {
+    if (!text || !String(text).trim()) return { deposits: [], exceptions: [] };
+    const parsed = parseCSV(text);
+    const hmap = buildHeaderMap(parsed.headers);
+    const deposits = [];
+    const exceptions = [];
+
+    for (const row of parsed.records) {
+      const rowNum = row.__rowNumber;
+      const dateISO = normalizeDateISO(pick(row, hmap, ['date', 'posting_date', 'transaction_date', 'posted_at']));
+      const amountRaw = pick(row, hmap, ['amount', 'credit', 'deposit', 'net']);
+      const desc = pick(row, hmap, ['description', 'memo', 'payee', 'narrative', 'reference']) || '';
+      const ref = pick(row, hmap, ['reference', 'id', 'check_number']) || '';
+      const currency = (pick(row, hmap, ['currency']) || defaultCurrency || 'USD').toUpperCase();
+      const amountCents = parseMoneyToCents(amountRaw, false);
+
+      if (amountCents === null) {
+        exceptions.push({
+          severity: 'warning',
+          code: 'BANK_INVALID_AMOUNT',
+          row: rowNum,
+          payoutId: '',
+          txId: ref || `BANK-${rowNum}`,
+          message: `Skipped bank row ${rowNum} with unparseable amount "${amountRaw}".`,
+        });
+        continue;
+      }
+      if (amountCents <= 0) continue; // Ignore outgoing debits when matching incoming payouts
+      deposits.push({
+        id: `BANK-${rowNum}`,
+        rowNum,
+        dateISO,
+        amountCents,
+        currency,
+        description: desc,
+        reference: ref,
+        matchedPayoutId: null,
+      });
+    }
+    return { deposits, exceptions };
+  }
+
+  function dateDiffDays(a, b) {
+    if (!a || !b) return 999;
+    const da = Date.parse(`${a}T00:00:00Z`);
+    const db = Date.parse(`${b}T00:00:00Z`);
+    if (Number.isNaN(da) || Number.isNaN(db)) return 999;
+    return Math.round(Math.abs(da - db) / 86400000);
+  }
+
+  function buildJournalLines(group, accounts) {
+    // Integer-cent double-entry:
+    // Positive amounts in Debit column reduce revenue / increase expense or asset.
+    // Every single line is derived deterministically from exact category sums.
+    const lines = [];
+    const pushLine = (accountName, accountCode, description, debitCents, creditCents) => {
+      if (debitCents === 0 && creditCents === 0) return;
+      lines.push({
+        accountName,
+        accountCode,
+        description,
+        debitCents,
+        creditCents,
+      });
+    };
+
+    const refLabel = group.payoutId === 'UNASSIGNED'
+      ? `Unsettled ${group.currency} activity`
+      : `Payout ${group.payoutId}`;
+
+    // 1. Sales gross (normally positive -> Credit Sales Revenue; if negative -> Debit Sales Revenue)
+    if (group.salesGrossCents > 0) {
+      pushLine(accounts.salesAccount, accounts.salesCode, `${refLabel} — Gross sales (${group.counts.sale})`, 0, group.salesGrossCents);
+    } else if (group.salesGrossCents < 0) {
+      pushLine(accounts.salesAccount, accounts.salesCode, `${refLabel} — Sales reversal (${group.counts.sale})`, -group.salesGrossCents, 0);
+    }
+
+    // 2. Refunds gross (normally negative -> Debit Sales Refunds)
+    if (group.refundsGrossCents < 0) {
+      pushLine(accounts.refundsAccount, accounts.refundsCode, `${refLabel} — Refunds (${group.counts.refund})`, -group.refundsGrossCents, 0);
+    } else if (group.refundsGrossCents > 0) {
+      pushLine(accounts.refundsAccount, accounts.refundsCode, `${refLabel} — Refund reversals (${group.counts.refund})`, 0, group.refundsGrossCents);
+    }
+
+    // 3. Disputes / chargebacks gross (normally negative -> Debit Chargebacks & Disputes)
+    if (group.disputesGrossCents < 0) {
+      pushLine(accounts.disputesAccount, accounts.disputesCode, `${refLabel} — Disputes / chargebacks (${group.counts.dispute})`, -group.disputesGrossCents, 0);
+    } else if (group.disputesGrossCents > 0) {
+      pushLine(accounts.disputesAccount, accounts.disputesCode, `${refLabel} — Dispute reversals (${group.counts.dispute})`, 0, group.disputesGrossCents);
+    }
+
+    // 4. Adjustments & processor-fee standalone rows
+    if (group.adjustmentsGrossCents > 0) {
+      pushLine(accounts.adjustmentsAccount, accounts.adjustmentsCode, `${refLabel} — Adjustments credit (${group.counts.adjustment})`, 0, group.adjustmentsGrossCents);
+    } else if (group.adjustmentsGrossCents < 0) {
+      pushLine(accounts.adjustmentsAccount, accounts.adjustmentsCode, `${refLabel} — Adjustments debit (${group.counts.adjustment})`, -group.adjustmentsGrossCents, 0);
+    }
+
+    // Standalone processor_fee category gross adds directly to fee expense
+    const combinedFeeExpenseCents = group.totalFeeCents - group.processorFeeGrossCents;
+    // Explanation: if standalone stripe_fee has gross = -2500, fee = 0, then combinedFeeExpenseCents increases by +2500 (Debit Expense).
+    if (combinedFeeExpenseCents > 0) {
+      pushLine(accounts.feesAccount, accounts.feesCode, `${refLabel} — Processing & dispute fees`, combinedFeeExpenseCents, 0);
+    } else if (combinedFeeExpenseCents < 0) {
+      pushLine(accounts.feesAccount, accounts.feesCode, `${refLabel} — Fee rebates / credits`, 0, -combinedFeeExpenseCents);
+    }
+
+    // 5. If any row in the payout had gross - fee !== net, surface explicit variance line so journal stays strictly balanced
+    if (group.arithmeticVarianceCents !== 0) {
+      if (group.arithmeticVarianceCents > 0) {
+        pushLine(accounts.adjustmentsAccount, accounts.adjustmentsCode, `${refLabel} — REVIEW: CSV net variance`, 0, group.arithmeticVarianceCents);
+      } else {
+        pushLine(accounts.adjustmentsAccount, accounts.adjustmentsCode, `${refLabel} — REVIEW: CSV net variance`, -group.arithmeticVarianceCents, 0);
+      }
+    }
+
+    // 6. Bank Deposit (or Clearing Account if unsettled / negative net payout)
+    const destAccount = group.isSettled ? accounts.bankAccount : accounts.clearingAccount;
+    const destCode = group.isSettled ? accounts.bankCode : accounts.clearingCode;
+    const destLabel = group.isSettled ? `${refLabel} — Net payout deposit` : `${refLabel} — Held in clearing`;
+    if (group.netCents > 0) {
+      pushLine(destAccount, destCode, destLabel, group.netCents, 0);
+    } else if (group.netCents < 0) {
+      pushLine(destAccount, destCode, `${destLabel} (net debit)`, 0, -group.netCents);
+    }
+
+    const totalDebitsCents = lines.reduce((acc, l) => acc + l.debitCents, 0);
+    const totalCreditsCents = lines.reduce((acc, l) => acc + l.creditCents, 0);
+    const isBalanced = totalDebitsCents === totalCreditsCents;
+    if (!isBalanced) {
+      throw new Error(`Invariant violation: journal for ${group.payoutId} unbalanced (${totalDebitsCents} != ${totalCreditsCents})`);
+    }
+    return { lines, totalDebitsCents, totalCreditsCents, isBalanced };
+  }
+
+  function reconcile(processorFiles, bankCSVText, userOptions) {
+    const opts = userOptions || {};
+    const accounts = Object.assign({}, DEFAULT_ACCOUNTS, opts.accounts || {});
+    const exceptions = [];
+    const allTransactions = [];
+    const allDeclaredPayouts = [];
+    const fileSummaries = [];
+
+    for (const file of processorFiles) {
+      const res = normalizeProcessorCSV(file.text, {
+        format: file.format || 'auto',
+        integerCents: file.integerCents,
+        defaultCurrency: accounts.defaultCurrency,
+      });
+      fileSummaries.push({
+        name: file.name,
+        format: res.format,
+        integerCentsDetected: res.integerCentsDetected,
+        integerCentsUsed: res.integerCentsUsed,
+        rowCount: res.transactions.length,
+        declaredPayoutCount: res.declaredPayouts.length,
+      });
+      res.transactions.forEach((t) => allTransactions.push(Object.assign({ fileName: file.name }, t)));
+      res.declaredPayouts.forEach((p) => allDeclaredPayouts.push(Object.assign({ fileName: file.name }, p)));
+      res.parseExceptions.forEach((e) => exceptions.push(Object.assign({ fileName: file.name }, e)));
+    }
+
+    // Group transactions by (currency, payoutId) so currencies NEVER commingle
+    const groupMap = new Map();
+    const getGroup = (currency, payoutId, isSettled, fallbackDate, sourcePlatform) => {
+      const key = `${currency}::${payoutId}`;
+      if (!groupMap.has(key)) {
+        groupMap.set(key, {
+          key,
+          currency,
+          payoutId,
+          isSettled,
+          sourcePlatform,
+          payoutDateISO: fallbackDate || '',
+          earliestTxISO: fallbackDate || '',
+          latestTxISO: fallbackDate || '',
+          salesGrossCents: 0,
+          refundsGrossCents: 0,
+          disputesGrossCents: 0,
+          adjustmentsGrossCents: 0,
+          processorFeeGrossCents: 0,
+          totalGrossCents: 0,
+          totalFeeCents: 0,
+          netCents: 0,
+          arithmeticVarianceCents: 0,
+          declaredNetCents: null,
+          declaredVarianceCents: null,
+          bankMatch: null,
+          bankStatus: 'not_checked',
+          counts: { sale: 0, refund: 0, dispute: 0, adjustment: 0, processor_fee: 0, total: 0 },
+          transactions: [],
+        });
+      }
+      return groupMap.get(key);
+    };
+
+    for (const tx of allTransactions) {
+      const g = getGroup(tx.currency, tx.payoutId, tx.isSettled, tx.payoutDateISO || tx.createdISO, tx.sourcePlatform);
+      if (g.sourcePlatform && g.sourcePlatform !== tx.sourcePlatform) {
+        g.sourcePlatform = 'mixed';
+      }
+      g.transactions.push(tx);
+      g.counts.total++;
+      g.counts[tx.category] = (g.counts[tx.category] || 0) + 1;
+      if (tx.payoutDateISO && (!g.payoutDateISO || tx.payoutDateISO > g.payoutDateISO)) {
+        g.payoutDateISO = tx.payoutDateISO;
+      }
+      if (tx.createdISO && (!g.earliestTxISO || tx.createdISO < g.earliestTxISO)) g.earliestTxISO = tx.createdISO;
+      if (tx.createdISO && (!g.latestTxISO || tx.createdISO > g.latestTxISO)) g.latestTxISO = tx.createdISO;
+
+      if (tx.category === 'sale') g.salesGrossCents += tx.grossCents;
+      else if (tx.category === 'refund') g.refundsGrossCents += tx.grossCents;
+      else if (tx.category === 'dispute') g.disputesGrossCents += tx.grossCents;
+      else if (tx.category === 'processor_fee') g.processorFeeGrossCents += tx.grossCents;
+      else g.adjustmentsGrossCents += tx.grossCents;
+
+      g.totalGrossCents += tx.grossCents;
+      g.totalFeeCents += tx.feeCents;
+      g.netCents += tx.netCents;
+      g.arithmeticVarianceCents += tx.netCents - (tx.grossCents - tx.feeCents);
+    }
+
+    // Compare against declared payout rows when present
+    for (const dp of allDeclaredPayouts) {
+      const key = `${dp.currency}::${dp.payoutId}`;
+      const g = groupMap.get(key);
+      if (!g) {
+        exceptions.push({
+          severity: 'warning',
+          code: 'ORPHAN_DECLARED_PAYOUT',
+          fileName: dp.fileName,
+          row: dp.rowNum,
+          payoutId: dp.payoutId,
+          txId: dp.payoutId,
+          message: `Declared payout ${dp.payoutId} (${formatCurrency(dp.declaredNetCents, dp.currency)} on ${dp.dateISO}) has no itemized activity rows in uploaded CSV.`,
+        });
+        continue;
+      }
+      g.declaredNetCents = dp.declaredNetCents;
+      g.declaredVarianceCents = g.netCents - dp.declaredNetCents;
+      if (g.declaredVarianceCents !== 0) {
+        exceptions.push({
+          severity: 'error',
+          code: 'DECLARED_PAYOUT_MISMATCH',
+          fileName: dp.fileName,
+          row: dp.rowNum,
+          payoutId: dp.payoutId,
+          txId: dp.payoutId,
+          message: `Payout ${dp.payoutId}: activity sum (${formatCurrency(g.netCents, g.currency)}) differs from declared payout row (${formatCurrency(dp.declaredNetCents, g.currency)}) by ${formatCurrency(g.declaredVarianceCents, g.currency)}.`,
+        });
+      }
+    }
+
+    const payouts = Array.from(groupMap.values()).sort((a, b) => {
+      if (a.isSettled !== b.isSettled) return a.isSettled ? -1 : 1;
+      return (a.payoutDateISO || '').localeCompare(b.payoutDateISO || '') || a.payoutId.localeCompare(b.payoutId);
+    });
+
+    // Optional bank statement tie-out
+    const bank = normalizeBankCSV(bankCSVText, accounts.defaultCurrency);
+    bank.exceptions.forEach((e) => exceptions.push(Object.assign({ fileName: 'bank.csv' }, e)));
+    const hasBank = Boolean(bankCSVText && String(bankCSVText).trim());
+
+    if (hasBank) {
+      // Pass 1: exact payout ID in bank reference/description + exact amount
+      for (const p of payouts) {
+        if (!p.isSettled) {
+          p.bankStatus = 'unsettled';
+          continue;
+        }
+        const match = bank.deposits.find(
+          (d) =>
+            !d.matchedPayoutId &&
+            d.currency === p.currency &&
+            d.amountCents === p.netCents &&
+            (d.description.toLowerCase().includes(p.payoutId.toLowerCase()) ||
+              d.reference.toLowerCase().includes(p.payoutId.toLowerCase()))
+        );
+        if (match) {
+          match.matchedPayoutId = p.payoutId;
+          p.bankMatch = match;
+          p.bankStatus = 'matched_exact';
+        }
+      }
+      // Pass 2: exact amount + currency within 7 days (preferring Stripe/Shopify keyword)
+      for (const p of payouts) {
+        if (!p.isSettled || p.bankMatch) continue;
+        const candidates = bank.deposits
+          .filter((d) => !d.matchedPayoutId && d.currency === p.currency && d.amountCents === p.netCents && dateDiffDays(p.payoutDateISO, d.dateISO) <= 7)
+          .sort((a, b) => dateDiffDays(p.payoutDateISO, a.dateISO) - dateDiffDays(p.payoutDateISO, b.dateISO));
+        if (candidates.length > 0) {
+          const best = candidates[0];
+          best.matchedPayoutId = p.payoutId;
+          p.bankMatch = best;
+          p.bankStatus = 'matched_date_amount';
+        }
+      }
+      // Pass 3: payout ID mentioned in bank description but amount differs
+      for (const p of payouts) {
+        if (!p.isSettled || p.bankMatch) continue;
+        const near = bank.deposits.find(
+          (d) =>
+            !d.matchedPayoutId &&
+            d.currency === p.currency &&
+            (d.description.toLowerCase().includes(p.payoutId.toLowerCase()) ||
+              d.reference.toLowerCase().includes(p.payoutId.toLowerCase()))
+        );
+        if (near) {
+          near.matchedPayoutId = p.payoutId;
+          p.bankMatch = near;
+          p.bankStatus = 'amount_mismatch';
+          const diff = near.amountCents - p.netCents;
+          exceptions.push({
+            severity: 'error',
+            code: 'BANK_AMOUNT_MISMATCH',
+            fileName: 'bank.csv',
+            row: near.rowNum,
+            payoutId: p.payoutId,
+            txId: near.id,
+            message: `Bank deposit on ${near.dateISO} (${formatCurrency(near.amountCents, near.currency)}) does not match ${p.payoutId} net (${formatCurrency(p.netCents, p.currency)}). Variance: ${formatCurrency(diff, p.currency)}.`,
+          });
+        } else {
+          p.bankStatus = 'missing_in_bank';
+          exceptions.push({
+            severity: 'error',
+            code: 'BANK_DEPOSIT_MISSING',
+            fileName: 'bank.csv',
+            row: 0,
+            payoutId: p.payoutId,
+            txId: p.payoutId,
+            message: `No matching bank deposit found for ${p.payoutId} (${formatCurrency(p.netCents, p.currency)} expected around ${p.payoutDateISO}).`,
+          });
+        }
+      }
+      // Unmatched positive deposits containing stripe/shopify hints
+      for (const d of bank.deposits) {
+        if (d.matchedPayoutId) continue;
+        const lower = `${d.description} ${d.reference}`.toLowerCase();
+        if (lower.includes('stripe') || lower.includes('shopify') || lower.includes('po_')) {
+          exceptions.push({
+            severity: 'warning',
+            code: 'UNMATCHED_BANK_DEPOSIT',
+            fileName: 'bank.csv',
+            row: d.rowNum,
+            payoutId: '',
+            txId: d.id,
+            message: `Unmatched bank deposit resembling processor payout: ${d.dateISO} ${formatCurrency(d.amountCents, d.currency)} "${d.description}".`,
+          });
+        }
+      }
+    }
+
+    // Build guaranteed-balanced journals
+    const currencyTotalsMap = new Map();
+    payouts.forEach((p, idx) => {
+      p.journalNo = p.isSettled ? `PT-${String(idx + 1).padStart(3, '0')}` : `PT-CLR-${String(idx + 1).padStart(3, '0')}`;
+      p.journal = buildJournalLines(p, accounts);
+      p.hasErrors = exceptions.some((e) => e.payoutId === p.payoutId && e.severity === 'error');
+      p.hasWarnings = exceptions.some((e) => e.payoutId === p.payoutId && e.severity === 'warning');
+
+      if (!currencyTotalsMap.has(p.currency)) {
+        currencyTotalsMap.set(p.currency, {
+          currency: p.currency,
+          salesGrossCents: 0,
+          refundsGrossCents: 0,
+          disputesGrossCents: 0,
+          adjustmentsGrossCents: 0,
+          feesTotalCents: 0,
+          settledNetCents: 0,
+          unsettledNetCents: 0,
+          netTotalCents: 0,
+          payoutCount: 0,
+          txCount: 0,
+        });
+      }
+      const ct = currencyTotalsMap.get(p.currency);
+      ct.salesGrossCents += p.salesGrossCents;
+      ct.refundsGrossCents += p.refundsGrossCents;
+      ct.disputesGrossCents += p.disputesGrossCents;
+      ct.adjustmentsGrossCents += p.adjustmentsGrossCents;
+      ct.feesTotalCents += p.totalFeeCents - p.processorFeeGrossCents;
+      if (p.isSettled) {
+        ct.settledNetCents += p.netCents;
+        ct.payoutCount++;
+      } else {
+        ct.unsettledNetCents += p.netCents;
+      }
+      ct.netTotalCents += p.netCents;
+      ct.txCount += p.counts.total;
+    });
+
+    const currencyTotals = Array.from(currencyTotalsMap.values());
+    if (currencyTotals.length > 1) {
+      exceptions.unshift({
+        severity: 'warning',
+        code: 'MULTI_CURRENCY',
+        fileName: 'ALL',
+        row: 0,
+        payoutId: '',
+        txId: '',
+        message: `Detected ${currencyTotals.length} currencies (${currencyTotals.map((c) => c.currency).join(', ')}). Totals and journals are strictly isolated by currency — never summed together.`,
+      });
+    }
+
+    return {
+      accounts,
+      fileSummaries,
+      payouts,
+      currencyTotals,
+      bankDeposits: bank.deposits,
+      hasBank,
+      exceptions,
+      counts: {
+        totalTransactions: allTransactions.length,
+        settledPayouts: payouts.filter((p) => p.isSettled).length,
+        unsettledGroups: payouts.filter((p) => !p.isSettled).length,
+        errors: exceptions.filter((e) => e.severity === 'error').length,
+        warnings: exceptions.filter((e) => e.severity === 'warning').length,
+        info: exceptions.filter((e) => e.severity === 'info').length,
+        allBalanced: payouts.every((p) => p.journal.isBalanced),
+      },
+    };
+  }
+
+  function csvCell(v) {
+    const s = String(v === null || v === undefined ? '' : v);
+    if (/[",\r\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+    return s;
+  }
+
+  function toCSV(rows) {
+    return rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  }
+
+  function exportQBOJournalCSV(payouts, accounts) {
+    const header = ['Journal No.', 'Journal Date', 'Currency', 'Account Name', 'Description', 'Debits', 'Credits'];
+    const rows = [header];
+    for (const p of payouts) {
+      const dateStr = toUSDate(p.payoutDateISO || p.latestTxISO);
+      for (const l of p.journal.lines) {
+        rows.push([
+          p.journalNo,
+          dateStr,
+          p.currency,
+          l.accountName,
+          l.description,
+          l.debitCents > 0 ? formatCents(l.debitCents) : '',
+          l.creditCents > 0 ? formatCents(l.creditCents) : '',
+        ]);
+      }
+    }
+    return toCSV(rows);
+  }
+
+  function exportXeroManualJournalCSV(payouts, accounts) {
+    const acc = Object.assign({}, DEFAULT_ACCOUNTS, accounts || {});
+    // Official Xero template: *Narration,*Date,*Description,*AccountCode,*TaxRate,*Amount
+    // First line of each journal carries Narration & Date; subsequent lines leave them blank.
+    // Debits positive, credits negative; each journal sums to exactly 0.00.
+    const header = ['*Narration', '*Date', '*Description', '*AccountCode', '*TaxRate', '*Amount'];
+    const rows = [header];
+    for (const p of payouts) {
+      const dateStr = toUSDate(p.payoutDateISO || p.latestTxISO);
+      const narration = p.isSettled
+        ? `${p.journalNo} ${p.sourcePlatform.toUpperCase()} Payout ${p.payoutId} (${p.currency})`
+        : `${p.journalNo} Unsettled Clearing Activity (${p.currency})`;
+      p.journal.lines.forEach((l, idx) => {
+        const signedCents = l.debitCents - l.creditCents;
+        rows.push([
+          idx === 0 ? narration : '',
+          idx === 0 ? dateStr : '',
+          l.description,
+          l.accountCode,
+          acc.taxRate || 'Tax Exempt',
+          formatCents(signedCents),
+        ]);
+      });
+    }
+    return toCSV(rows);
+  }
+
+  function exportXeroBankStatementCSV(payouts) {
+    const header = ['Date', 'Amount', 'Payee', 'Description', 'Reference'];
+    const rows = [header];
+    for (const p of payouts) {
+      for (const tx of p.transactions) {
+        rows.push([
+          tx.createdISO || tx.payoutDateISO,
+          formatCents(tx.netCents),
+          tx.sourcePlatform === 'shopify' ? 'Shopify Payments' : 'Stripe',
+          `${tx.category}: ${tx.description}`,
+          `${tx.txId}${tx.payoutId && tx.payoutId !== 'UNASSIGNED' ? ` | ${tx.payoutId}` : ''}`,
+        ]);
+      }
+    }
+    return toCSV(rows);
+  }
+
+  function exportExceptionsCSV(exceptions) {
+    const header = ['Severity', 'Code', 'File', 'Row', 'Payout ID', 'Transaction ID', 'Message'];
+    const rows = [header];
+    for (const e of exceptions) {
+      rows.push([e.severity.toUpperCase(), e.code, e.fileName || '', e.row || '', e.payoutId || '', e.txId || '', e.message]);
+    }
+    return toCSV(rows);
+  }
+
+  function exportTieOutSummaryCSV(payouts) {
+    const header = [
+      'Journal No.', 'Source', 'Payout ID', 'Currency', 'Payout Date', 'Status',
+      'Transactions', 'Gross Sales', 'Refunds', 'Disputes', 'Adjustments',
+      'Processing Fees', 'Net Payout', 'Declared Payout', 'Declared Variance',
+      'Bank Match Status', 'Bank Date', 'Bank Amount', 'Journal Balanced',
+    ];
+    const rows = [header];
+    for (const p of payouts) {
+      const fees = p.totalFeeCents - p.processorFeeGrossCents;
+      rows.push([
+        p.journalNo,
+        p.sourcePlatform.toUpperCase(),
+        p.payoutId,
+        p.currency,
+        p.payoutDateISO,
+        p.isSettled ? 'Settled' : 'Clearing/Unsettled',
+        p.counts.total,
+        formatCents(p.salesGrossCents),
+        formatCents(p.refundsGrossCents),
+        formatCents(p.disputesGrossCents),
+        formatCents(p.adjustmentsGrossCents),
+        formatCents(fees),
+        formatCents(p.netCents),
+        p.declaredNetCents !== null ? formatCents(p.declaredNetCents) : '',
+        p.declaredVarianceCents !== null ? formatCents(p.declaredVarianceCents) : '',
+        p.bankStatus,
+        p.bankMatch ? p.bankMatch.dateISO : '',
+        p.bankMatch ? formatCents(p.bankMatch.amountCents) : '',
+        p.journal.isBalanced ? 'YES' : 'NO',
+      ]);
+    }
+    return toCSV(rows);
+  }
+
+  return {
+    DEFAULT_ACCOUNTS,
+    parseCSV,
+    parseMoneyToCents,
+    formatCents,
+    formatCurrency,
+    normalizeDateISO,
+    toUSDate,
+    detectFormat,
+    normalizeProcessorCSV,
+    normalizeBankCSV,
+    reconcile,
+    exportQBOJournalCSV,
+    exportXeroManualJournalCSV,
+    exportXeroBankStatementCSV,
+    exportExceptionsCSV,
+    exportTieOutSummaryCSV,
+  };
+});
+</script>
+  <script>(function () {
+  'use strict';
+
+  const E = window.PayoutTieEngine;
+  const EDITION = window.PAYOUTTIE_EDITION || 'free';
+  const IS_PRO = EDITION === 'pro';
+  const CFG = window.PAYOUTTIE_CONFIG || {};
+  const DEMO = window.PAYOUTTIE_DEMO || {};
+
+  const state = {
+    processorFiles: [], // { id, name, text, format: 'auto', integerCents: null }
+    bankFile: null,     // { name, text }
+    accounts: Object.assign({}, E.DEFAULT_ACCOUNTS),
+    result: null,
+    selectedCurrency: null,
+    selectedPayoutKey: null,
+    activeTab: 'payouts',
+    exceptionFilter: 'all',
+  };
+
+  // DOM helpers
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function downloadText(filename, text, mime) {
+    const blob = new Blob([text], { type: mime || 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function bankStatusBadge(status) {
+    switch (status) {
+      case 'matched_exact':
+        return '<span class="badge badge-ok">Matched (ID + $)</span>';
+      case 'matched_date_amount':
+        return '<span class="badge badge-ok">Matched (Date + $)</span>';
+      case 'amount_mismatch':
+        return '<span class="badge badge-err">Bank mismatch</span>';
+      case 'missing_in_bank':
+        return '<span class="badge badge-err">Missing in bank</span>';
+      case 'unsettled':
+        return '<span class="badge badge-info">In clearing</span>';
+      default:
+        return '<span class="badge badge-free">No bank CSV</span>';
+    }
+  }
+
+  function recompute() {
+    if (state.processorFiles.length === 0) {
+      state.result = null;
+      state.selectedPayoutKey = null;
+      state.selectedCurrency = null;
+      renderAll();
+      return;
+    }
+    const input = state.processorFiles.map((f) => ({
+      name: f.name,
+      text: f.text,
+      format: f.format || 'auto',
+      integerCents: typeof f.integerCents === 'boolean' ? f.integerCents : undefined,
+    }));
+    const res = E.reconcile(input, state.bankFile ? state.bankFile.text : '', { accounts: state.accounts });
+    state.result = res;
+    if (res.currencyTotals.length > 0 && !res.currencyTotals.some((c) => c.currency === state.selectedCurrency)) {
+      state.selectedCurrency = res.currencyTotals[0].currency;
+    }
+    if (res.payouts.length > 0 && !res.payouts.some((p) => p.key === state.selectedPayoutKey)) {
+      state.selectedPayoutKey = res.payouts[0].key;
+    }
+    renderAll();
+  }
+
+  function loadDemo() {
+    state.processorFiles = [
+      { id: 'demo-stripe', name: 'stripe_q4_2026_demo.csv', text: DEMO.stripeCSV || '', format: 'auto', integerCents: null },
+      { id: 'demo-shopify', name: 'shopify_q4_2026_demo.csv', text: DEMO.shopifyCSV || '', format: 'auto', integerCents: null },
+    ];
+    state.bankFile = DEMO.bankCSV ? { name: 'bank_q4_2026_demo.csv', text: DEMO.bankCSV } : null;
+    state.selectedPayoutKey = null;
+    recompute();
+    toast('Loaded 2026 Q4 demo: Stripe + Shopify + Bank CSV');
+  }
+
+  function readFileAsText(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(reader.error || new Error('Failed to read file'));
+      reader.readAsText(file);
+    });
+  }
+
+  async function addProcessorFiles(fileList) {
+    const files = Array.from(fileList || []);
+    for (const f of files) {
+      const text = await readFileAsText(f);
+      state.processorFiles.push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        name: f.name,
+        text,
+        format: 'auto',
+        integerCents: null,
+      });
+    }
+    recompute();
+    toast(`Added ${files.length} processor CSV file(s)`);
+  }
+
+  async function setBankFile(fileList) {
+    const f = (fileList || [])[0];
+    if (!f) return;
+    state.bankFile = { name: f.name, text: await readFileAsText(f) };
+    recompute();
+    toast(`Loaded bank statement: ${f.name}`);
+  }
+
+  function bindDropZone(zoneId, inputId, handler, multiple) {
+    const zone = $(zoneId);
+    const input = $(inputId);
+    zone.addEventListener('click', () => input.click());
+    zone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        input.click();
+      }
+    });
+    input.addEventListener('change', (e) => {
+      handler(e.target.files);
+      input.value = '';
+    });
+    zone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      zone.classList.add('dragover');
+    });
+    zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+    zone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      zone.classList.remove('dragover');
+      handler(multiple ? e.dataTransfer.files : [e.dataTransfer.files[0]].filter(Boolean));
+    });
+  }
+
+  function renderFileChips() {
+    const pList = $('processor-files');
+    if (state.processorFiles.length === 0) {
+      pList.innerHTML = '';
+    } else {
+      const summaryByName = new Map(((state.result && state.result.fileSummaries) || []).map((s) => [s.name, s]));
+      pList.innerHTML = state.processorFiles.map((f, idx) => {
+        const s = summaryByName.get(f.name);
+        const tag = s ? `${s.format.replace(/_/g, ' ')} · ${s.rowCount} rows` : 'ready';
+        return `<span class="file-chip">${esc(f.name)} <span style="color:var(--ink-muted)">(${esc(tag)})</span> <button type="button" data-remove-proc="${idx}" title="Remove file">&times;</button></span>`;
+      }).join('');
+      pList.querySelectorAll('[data-remove-proc]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.processorFiles.splice(parseInt(btn.getAttribute('data-remove-proc'), 10), 1);
+          recompute();
+        });
+      });
+    }
+
+    const bList = $('bank-files');
+    if (!state.bankFile) {
+      bList.innerHTML = '';
+    } else {
+      const count = state.result ? state.result.bankDeposits.length : 0;
+      bList.innerHTML = `<span class="file-chip">${esc(state.bankFile.name)} <span style="color:var(--ink-muted)">(${count} deposits)</span> <button type="button" id="remove-bank-btn" title="Remove bank CSV">&times;</button></span>`;
+      $('remove-bank-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.bankFile = null;
+        recompute();
+      });
+    }
+
+    const unitBar = $('unit-bar');
+    if (state.processorFiles.length === 0) {
+      unitBar.classList.add('hidden');
+    } else {
+      unitBar.classList.remove('hidden');
+      const detected = state.result && state.result.fileSummaries.some((s) => s.integerCentsDetected);
+      $('unit-hint').textContent = detected
+        ? 'Stripe integer-cent values detected automatically (toggle override if amounts are actually dollars).'
+        : 'Decimal currency amounts detected (e.g. 19.99).';
+    }
+  }
+
+  function renderKPIs() {
+    const section = $('results-section');
+    const empty = $('empty-hero-hint');
+    if (!state.result) {
+      section.classList.add('hidden');
+      empty.classList.remove('hidden');
+      return;
+    }
+    section.classList.remove('hidden');
+    empty.classList.add('hidden');
+
+    const res = state.result;
+    const switcher = $('currency-switcher');
+    if (res.currencyTotals.length > 1) {
+      switcher.classList.remove('hidden');
+      switcher.innerHTML = res.currencyTotals.map((ct) =>
+        `<button type="button" class="btn btn-sm ${ct.currency === state.selectedCurrency ? 'btn-primary' : ''}" data-curr="${esc(ct.currency)}">${esc(ct.currency)} (${ct.txCount} rows)</button>`
+      ).join('');
+      switcher.querySelectorAll('[data-curr]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.selectedCurrency = b.getAttribute('data-curr');
+          renderKPIs();
+        });
+      });
+    } else {
+      switcher.classList.add('hidden');
+    }
+
+    const ct = res.currencyTotals.find((x) => x.currency === state.selectedCurrency) || {
+      currency: state.accounts.defaultCurrency,
+      salesGrossCents: 0, refundsGrossCents: 0, disputesGrossCents: 0,
+      feesTotalCents: 0, settledNetCents: 0, unsettledNetCents: 0, payoutCount: 0, txCount: 0,
+    };
+
+    $('kpi-net').textContent = E.formatCurrency(ct.settledNetCents, ct.currency);
+    $('kpi-net-sub').textContent = `${ct.payoutCount} settled payout(s) · gross ${E.formatCurrency(ct.salesGrossCents, ct.currency)}`;
+
+    $('kpi-fees').textContent = E.formatCurrency(ct.feesTotalCents, ct.currency);
+    $('kpi-fees-sub').textContent = `refunds ${E.formatCurrency(ct.refundsGrossCents, ct.currency)} · disputes ${E.formatCurrency(ct.disputesGrossCents, ct.currency)}`;
+
+    $('kpi-clearing').textContent = E.formatCurrency(ct.unsettledNetCents, ct.currency);
+    $('kpi-clearing-sub').textContent = `${res.counts.unsettledGroups} unsettled group(s) pending bank deposit`;
+
+    const issueTotal = res.counts.errors + res.counts.warnings;
+    $('kpi-status').textContent = res.counts.allBalanced ? 'Balanced ($0.00 diff)' : 'CHECK BALANCE';
+    $('kpi-status').style.color = res.counts.allBalanced ? 'var(--accent)' : 'var(--err)';
+    $('kpi-status-sub').textContent = `${res.counts.errors} error(s) · ${res.counts.warnings} warning(s) · ${res.counts.info} info`;
+
+    $('tab-exc-count').textContent = `Exceptions (${issueTotal + res.counts.info})`;
+  }
+
+  function renderPayoutsTab() {
+    const res = state.result;
+    if (!res) return;
+    const tbody = $('payouts-tbody');
+    tbody.innerHTML = res.payouts.map((p) => {
+      const fees = p.totalFeeCents - p.processorFeeGrossCents;
+      const sel = p.key === state.selectedPayoutKey ? 'selected' : '';
+      const flag = p.hasErrors
+        ? '<span class="badge badge-err" title="Has reconciliation errors">!</span>'
+        : p.hasWarnings
+          ? '<span class="badge badge-warn" title="Has warnings">~</span>'
+          : '<span class="badge badge-ok" title="Clean">OK</span>';
+      return `<tr class="clickable ${sel}" data-payout-key="${esc(p.key)}">
+        <td class="mono">${esc(p.journalNo)}</td>
+        <td><span class="mono" style="font-weight:600">${esc(p.payoutId)}</span><div style="font-size:11px;color:var(--ink-muted)">${esc(p.sourcePlatform.toUpperCase())} · ${p.counts.total} tx</div></td>
+        <td class="mono">${esc(p.payoutDateISO || '—')}</td>
+        <td class="num">${esc(E.formatCurrency(p.salesGrossCents, p.currency))}</td>
+        <td class="num">${esc(E.formatCurrency(p.refundsGrossCents + p.disputesGrossCents, p.currency))}</td>
+        <td class="num">${esc(E.formatCurrency(fees, p.currency))}</td>
+        <td class="num" style="font-weight:700">${esc(E.formatCurrency(p.netCents, p.currency))}</td>
+        <td>${bankStatusBadge(p.bankStatus)}</td>
+        <td>${flag}</td>
+      </tr>`;
+    }).join('');
+
+    tbody.querySelectorAll('[data-payout-key]').forEach((tr) => {
+      tr.addEventListener('click', () => {
+        state.selectedPayoutKey = tr.getAttribute('data-payout-key');
+        renderPayoutsTab();
+      });
+    });
+
+    // Render detail for selected payout
+    const p = res.payouts.find((x) => x.key === state.selectedPayoutKey) || res.payouts[0];
+    if (!p) {
+      $('detail-panel').classList.add('hidden');
+      return;
+    }
+    $('detail-panel').classList.remove('hidden');
+    $('detail-title').textContent = `${p.journalNo} · ${p.payoutId} (${p.currency})`;
+    $('detail-balance-badge').innerHTML = p.journal.isBalanced
+      ? `<span class="badge badge-ok">Debits = Credits = ${esc(E.formatCurrency(p.journal.totalDebitsCents, p.currency))}</span>`
+      : `<span class="badge badge-err">Out of balance</span>`;
+
+    $('journal-tbody').innerHTML = p.journal.lines.map((l) => `<tr>
+      <td>${esc(l.accountName)}<div class="mono" style="color:var(--ink-muted);font-size:11px">Code ${esc(l.accountCode)}</div></td>
+      <td style="font-size:12px;color:var(--ink-muted)">${esc(l.description)}</td>
+      <td class="num">${l.debitCents > 0 ? esc(E.formatCents(l.debitCents)) : ''}</td>
+      <td class="num">${l.creditCents > 0 ? esc(E.formatCents(l.creditCents)) : ''}</td>
+    </tr>`).join('') + `<tr class="tfoot-row">
+      <td colspan="2">Total (${p.currency})</td>
+      <td class="num">${esc(E.formatCents(p.journal.totalDebitsCents))}</td>
+      <td class="num">${esc(E.formatCents(p.journal.totalCreditsCents))}</td>
+    </tr>`;
+
+    $('tx-tbody').innerHTML = p.transactions.map((tx) => `<tr>
+      <td class="mono">${esc(tx.txId)}<div style="color:var(--ink-muted);font-size:11px">${esc(tx.createdISO)} · ${esc(tx.category)}</div></td>
+      <td class="num">${esc(E.formatCents(tx.grossCents))}</td>
+      <td class="num">${esc(E.formatCents(tx.feeCents))}</td>
+      <td class="num" style="font-weight:600">${esc(E.formatCents(tx.netCents))}</td>
+    </tr>`).join('');
+  }
+
+  function renderExceptionsTab() {
+    const res = state.result;
+    if (!res) return;
+    const list = state.exceptionFilter === 'all'
+      ? res.exceptions
+      : res.exceptions.filter((e) => e.severity === state.exceptionFilter);
+    const tbody = $('exc-tbody');
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No exceptions match this filter.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map((e) => {
+      const cls = e.severity === 'error' ? 'badge-err' : e.severity === 'warning' ? 'badge-warn' : 'badge-info';
+      return `<tr>
+        <td><span class="badge ${cls}">${esc(e.severity.toUpperCase())}</span></td>
+        <td class="mono">${esc(e.code)}</td>
+        <td class="mono">${esc(e.payoutId || '—')}</td>
+        <td class="mono">${esc(e.fileName || '')}${e.row ? `:${e.row}` : ''}</td>
+        <td>${esc(e.message)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderExportsTab() {
+    const res = state.result;
+    const isLocked = !IS_PRO;
+    $('upgrade-box').classList.toggle('hidden', IS_PRO);
+
+    const checkoutBtn = $('checkout-btn');
+    if (checkoutBtn) {
+      if (CFG.checkoutUrl) {
+        checkoutBtn.href = CFG.checkoutUrl;
+        checkoutBtn.textContent = `Get Pro Offline Bundle (${CFG.priceLabel || '$29 one-time'})`;
+      } else {
+        checkoutBtn.href = '#';
+        checkoutBtn.textContent = `Checkout link pending (${CFG.priceLabel || '$29 one-time'})`;
+        checkoutBtn.onclick = (e) => {
+          e.preventDefault();
+          toast('Set checkoutUrl in config.json (Gumroad / Stripe / Polar) and rebuild.');
+        };
+      }
+    }
+
+    document.querySelectorAll('[data-pro-only="true"]').forEach((btn) => {
+      if (isLocked) {
+        btn.disabled = true;
+        btn.textContent = 'Pro Offline Bundle';
+      } else {
+        btn.disabled = !res;
+      }
+    });
+
+    const freeBtnLabel = res && state.selectedPayoutKey
+      ? `Download 1 payout (${(res.payouts.find((p) => p.key === state.selectedPayoutKey) || res.payouts[0]).journalNo})`
+      : 'Download 1 payout';
+    $('btn-free-qbo').textContent = IS_PRO ? 'Download All Payouts (QBO)' : freeBtnLabel;
+    $('btn-free-xero').textContent = IS_PRO ? 'Download All Payouts (Xero)' : freeBtnLabel;
+  }
+
+  function renderAll() {
+    renderFileChips();
+    renderKPIs();
+    renderPayoutsTab();
+    renderExceptionsTab();
+    renderExportsTab();
+  }
+
+  function switchTab(tab) {
+    state.activeTab = tab;
+    document.querySelectorAll('.tab-btn').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+    });
+    ['payouts', 'exceptions', 'mapping', 'exports'].forEach((t) => {
+      $(`tab-${t}`).classList.toggle('hidden', t !== tab);
+    });
+  }
+
+  function bindAccountsForm() {
+    const keys = [
+      'bankAccount', 'bankCode', 'clearingAccount', 'clearingCode',
+      'salesAccount', 'salesCode', 'refundsAccount', 'refundsCode',
+      'disputesAccount', 'disputesCode', 'feesAccount', 'feesCode',
+      'adjustmentsAccount', 'adjustmentsCode', 'taxRate', 'defaultCurrency',
+    ];
+    keys.forEach((k) => {
+      const el = $(`acc-${k}`);
+      if (!el) return;
+      el.value = state.accounts[k] || '';
+      el.addEventListener('input', () => {
+        state.accounts[k] = el.value.trim() || E.DEFAULT_ACCOUNTS[k];
+        recompute();
+      });
+    });
+
+    const saveBtn = $('btn-save-preset');
+    const loadInput = $('preset-file-input');
+    if (saveBtn) {
+      saveBtn.addEventListener('click', () => {
+        downloadText('payouttie-accounts-preset.json', JSON.stringify(state.accounts, null, 2), 'application/json');
+        toast('Saved Chart of Accounts preset JSON');
+      });
+    }
+    if (loadInput) {
+      $('btn-load-preset').addEventListener('click', () => loadInput.click());
+      loadInput.addEventListener('change', async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        try {
+          const parsed = JSON.parse(await readFileAsText(f));
+          keys.forEach((k) => {
+            if (parsed[k] !== undefined) {
+              state.accounts[k] = String(parsed[k]);
+              const el = $(`acc-${k}`);
+              if (el) el.value = state.accounts[k];
+            }
+          });
+          recompute();
+          toast('Loaded Chart of Accounts preset');
+        } catch (err) {
+          toast('Invalid JSON preset file');
+        }
+        loadInput.value = '';
+      });
+    }
+  }
+
+  function init() {
+    const edBadge = $('edition-badge');
+    edBadge.textContent = IS_PRO ? 'Pro Offline' : 'Free Edition';
+    edBadge.className = `badge ${IS_PRO ? 'badge-pro' : 'badge-free'}`;
+
+    if (IS_PRO) {
+      $('pro-preset-actions').classList.remove('hidden');
+    }
+
+    bindDropZone('processor-drop', 'processor-input', addProcessorFiles, true);
+    bindDropZone('bank-drop', 'bank-input', setBankFile, false);
+
+    $('btn-load-demo').addEventListener('click', loadDemo);
+    $('btn-hero-demo').addEventListener('click', loadDemo);
+    $('btn-print-pdf').addEventListener('click', () => window.print());
+    $('btn-clear-all').addEventListener('click', () => {
+      state.processorFiles = [];
+      state.bankFile = null;
+      recompute();
+      toast('Cleared uploaded files');
+    });
+
+    $('unit-select').addEventListener('change', (e) => {
+      const val = e.target.value;
+      const mode = val === 'auto' ? null : val === 'cents';
+      state.processorFiles.forEach((f) => { f.integerCents = mode; });
+      recompute();
+    });
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+    });
+
+    document.querySelectorAll('[data-exc-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.exceptionFilter = btn.getAttribute('data-exc-filter');
+        document.querySelectorAll('[data-exc-filter]').forEach((b) => {
+          b.classList.toggle('btn-primary', b === btn);
+        });
+        renderExceptionsTab();
+      });
+    });
+
+    const getSelectedOrAll = () => {
+      if (!state.result) return [];
+      if (IS_PRO) return state.result.payouts;
+      const p = state.result.payouts.find((x) => x.key === state.selectedPayoutKey) || state.result.payouts[0];
+      return p ? [p] : [];
+    };
+
+    const doQbo = () => {
+      const list = getSelectedOrAll();
+      if (!list.length) return;
+      const suffix = IS_PRO ? 'all' : list[0].journalNo;
+      downloadText(`payouttie-qbo-${suffix}.csv`, E.exportQBOJournalCSV(list, state.accounts));
+      toast(`Downloaded QBO Journal CSV (${list.length} payout${list.length > 1 ? 's' : ''})`);
+    };
+    const doXero = () => {
+      const list = getSelectedOrAll();
+      if (!list.length) return;
+      const suffix = IS_PRO ? 'all' : list[0].journalNo;
+      downloadText(`payouttie-xero-journals-${suffix}.csv`, E.exportXeroManualJournalCSV(list, state.accounts));
+      toast(`Downloaded Xero Manual Journals CSV (${list.length} payout${list.length > 1 ? 's' : ''})`);
+    };
+
+    $('btn-quick-qbo').addEventListener('click', doQbo);
+    $('btn-quick-xero').addEventListener('click', doXero);
+    $('btn-free-qbo').addEventListener('click', doQbo);
+    $('btn-free-xero').addEventListener('click', doXero);
+
+    $('btn-pro-xero-bank').addEventListener('click', () => {
+      if (!IS_PRO || !state.result) return;
+      downloadText('payouttie-xero-bank-statement.csv', E.exportXeroBankStatementCSV(state.result.payouts));
+      toast('Downloaded Xero Bank Statement CSV');
+    });
+    $('btn-pro-summary').addEventListener('click', () => {
+      if (!IS_PRO || !state.result) return;
+      downloadText('payouttie-reconciliation-summary.csv', E.exportTieOutSummaryCSV(state.result.payouts));
+      toast('Downloaded Tie-Out Summary CSV');
+    });
+    $('btn-pro-exceptions').addEventListener('click', () => {
+      if (!IS_PRO || !state.result) return;
+      downloadText('payouttie-exceptions.csv', E.exportExceptionsCSV(state.result.exceptions));
+      toast('Downloaded Exceptions CSV');
+    });
+    $('btn-pro-print').addEventListener('click', () => {
+      if (!state.result) return;
+      window.print();
+    });
+
+    bindAccountsForm();
+    renderAll();
+    // Pre-label print header date
+    $('print-date').textContent = new Date().toISOString().slice(0, 10);
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>

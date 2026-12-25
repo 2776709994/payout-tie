@@ -1,0 +1,15 @@
+balance_transaction_id,created_utc,available_on_utc,currency,gross,fee,net,reporting_category,description,automatic_payout_id,automatic_payout_effective_at_utc,source_id
+txn_3Q1001,2026-11-28 14:22:10,2026-12-01 00:00:00,usd,499.00,14.77,484.23,charge,Annual Pro Plan - Acme Ops,po_20261202_A,2026-12-02 09:00:00,ch_3Q1001
+txn_3Q1002,2026-11-29 09:10:04,2026-12-01 00:00:00,usd,199.00,6.07,192.93,charge,Monthly Seat Pack - Northwind,po_20261202_A,2026-12-02 09:00:00,ch_3Q1002
+txn_3Q1003,2026-11-30 22:15:40,2026-12-02 00:00:00,usd,850.00,24.95,825.05,charge,Q4 Implementation Audit - Beta Co,po_20261202_A,2026-12-02 09:00:00,ch_3Q1003
+txn_3Q1004,2026-12-01 08:04:19,2026-12-02 00:00:00,usd,-199.00,0.00,-199.00,refund,Full refund - duplicate seat order,po_20261202_A,2026-12-02 09:00:00,re_3Q1004
+txn_3Q1004,2026-12-01 08:04:19,2026-12-02 00:00:00,usd,-199.00,0.00,-199.00,refund,Full refund - duplicate seat order,po_20261202_A,2026-12-02 09:00:00,re_3Q1004
+txn_3Q1005,2026-12-05 16:40:00,2026-12-09 00:00:00,usd,1200.00,35.10,1164.90,charge,Agency Pack - Harbor Studio,po_20261209_B,2026-12-09 09:00:00,ch_3Q1005
+txn_3Q1006,2026-12-06 11:12:00,2026-12-09 00:00:00,usd,349.00,10.42,338.58,charge,Year-End Export Bundle,po_20261209_B,2026-12-09 09:00:00,ch_3Q1006
+txn_3Q1007,2026-12-07 15:01:22,2026-12-09 00:00:00,usd,-120.00,15.00,-135.00,dispute,Dispute fee + holdback ch_old_88,po_20261209_B,2026-12-09 09:00:00,dp_3Q1007
+txn_3Q1008,2026-12-08 06:30:00,2026-12-09 00:00:00,usd,-18.50,0.00,-18.50,stripe_fee,Stripe Radar & Tax usage fee,po_20261209_B,2026-12-09 09:00:00,txn_fee_08
+txn_3Q1009,2026-12-14 10:20:00,2026-12-16 00:00:00,usd,640.00,18.86,621.14,charge,Quarterly Team Plan - Cobalt,po_20261216_C,2026-12-16 09:00:00,ch_3Q1009
+txn_3Q1010,2026-12-14 18:05:11,2026-12-16 00:00:00,usd,275.00,8.28,265.72,charge,Starter License (manual fee check),po_20261216_C,2026-12-16 09:00:00,ch_3Q1010
+txn_3Q1011,2026-12-15 12:15:00,2026-12-16 00:00:00,usd,42.00,0.00,42.00,adjustment,FX rounding / promotional credit,po_20261216_C,2026-12-16 09:00:00,adj_3Q1011
+txn_3Q1012,2026-12-23 19:45:00,2026-12-27 00:00:00,usd,399.00,11.87,387.13,charge,Holiday Order - Pending Payout,,2026-12-27 09:00:00,ch_3Q1012
+txn_3Q1013,2026-12-24 08:11:30,2026-12-28 00:00:00,usd,149.00,4.62,144.38,charge,Holiday Order - Pending Payout,,2026-12-28 09:00:00,ch_3Q1013

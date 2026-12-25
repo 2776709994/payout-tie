@@ -1,0 +1,7 @@
+Transaction Date,Type,Order,Card Brand,Card Source,Payout Status,Payout Date,Available On,Amount,Fee,Net,Currency,Payout ID
+2026-12-03,charge,#SH-4012,Visa,Online,paid,2026-12-08,2026-12-08,180.00,5.52,174.48,USD,sp_20261208_01
+2026-12-04,charge,#SH-4013,Mastercard,Online,paid,2026-12-08,2026-12-08,95.50,3.07,92.43,USD,sp_20261208_01
+2026-12-05,refund,#SH-4012,Visa,Online,paid,2026-12-08,2026-12-08,-45.00,0.00,-45.00,USD,sp_20261208_01
+2026-12-10,charge,#SH-4019,Amex,Online,paid,2026-12-15,2026-12-15,320.00,9.58,310.42,USD,sp_20261215_02
+2026-12-11,charge,#SH-4020,Visa,POS,paid,2026-12-15,2026-12-15,129.00,3.78,125.22,USD,sp_20261215_02
+2026-12-23,charge,#SH-4033,Visa,Online,pending,,2026-12-28,210.00,6.39,203.61,USD,
